@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Math Quest: Jurassic Island</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #4c1d95 0%, #9d174d 45%, #db2777 72%, #ea580c 100%);
+      background-attachment: fixed;
+      color: #fff7ed;
+      min-height: 100vh;
+    }
+    .font-fun { font-family: 'Fredoka', sans-serif; }
+    .hidden-view { display: none !important; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    @keyframes waveBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .animate-wave { animation: waveBob 4s ease-in-out infinite; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s ease-out; }
+    @keyframes dmgFloat {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; }
+      100% { transform: translate(-50%, -48px) scale(1.25); opacity: 0; }
+    }
+    .animate-dmg { animation: dmgFloat 0.75s ease-out forwards; }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 80;
+      animation: confettiFall linear forwards;
+    }
+    canvas#scratch-canvas {
+      touch-action: none;
+      background: #ffffff;
+      border-radius: 12px;
+      cursor: crosshair;
+      display: block;
+    }
+    .island-card {
+      background: linear-gradient(145deg, rgba(88, 28, 135, 0.92), rgba(131, 24, 67, 0.92));
+      box-shadow: 0 12px 0 rgba(59, 7, 100, 0.55), 0 18px 28px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-400 selection:text-purple-950">
+
+  <!-- ==================== 1. FRONT COVER / MAIN PAGE (ORIGINAL PROFESSOR REX) ==================== -->
+  <section id="view-cover" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md bg-purple-950/85 backdrop-blur-md border-2 border-pink-400/50 rounded-3xl p-6 sm:p-7 shadow-2xl text-center animate-pop">
+      <!-- Cute Dino Teacher Image -->
+      <div class="flex justify-center mb-4">
+        <div class="relative w-52 h-44 sm:w-56 sm:h-48 rounded-3xl bg-gradient-to-br from-pink-100 via-orange-50 to-purple-100 p-2.5 border-4 border-orange-300/80 shadow-lg flex items-center justify-center overflow-hidden animate-float">
+          <svg viewBox="0 0 220 180" class="w-full h-full">
+            <!-- Chalkboard -->
+            <rect x="14" y="34" width="96" height="78" rx="8" fill="#065f46" stroke="#b45309" stroke-width="5"/>
+            <text x="26" y="60" fill="#a7f3d0" font-size="13" font-weight="700" font-family="Fredoka, sans-serif">2 + 3 = 5</text>
+            <text x="26" y="75" fill="#fde68a" font-size="11" font-weight="700" font-family="Fredoka, sans-serif">4 × 3 = 12</text>
+            <text x="36" y="92" fill="#fef08a" font-size="12" font-weight="700" font-family="Fredoka, sans-serif">½ + ½ = 1</text>
+            <line x1="128" y1="92" x2="96" y2="78" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+            <path d="M162,130 Q188,128 196,112 Q184,142 158,144 Z" fill="#10b981"/>
+            <polygon points="158,64 168,58 166,72" fill="#f59e0b"/>
+            <polygon points="164,82 174,78 170,92" fill="#f59e0b"/>
+            <polygon points="166,100 176,98 170,112" fill="#f59e0b"/>
+            <ellipse cx="140" cy="118" rx="30" ry="36" fill="#10b981"/>
+            <ellipse cx="138" cy="124" rx="18" ry="24" fill="#a7f3d0"/>
+            <ellipse cx="126" cy="152" rx="12" ry="7" fill="#059669"/>
+            <ellipse cx="152" cy="152" rx="12" ry="7" fill="#059669"/>
+            <circle cx="138" cy="68" r="26" fill="#10b981"/>
+            <circle cx="128" cy="64" r="7.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="145" cy="64" r="7.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="135.5" y1="64" x2="137.5" y2="64" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="128" cy="64" r="3" fill="#0f172a"/>
+            <circle cx="145" cy="64" r="3" fill="#0f172a"/>
+            <path d="M128,78 Q137,86 146,78" fill="none" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="112,48 138,38 164,48 138,58" fill="#1e293b"/>
+            <rect x="126" y="48" width="24" height="10" rx="2" fill="#0f172a"/>
+            <line x1="164" y1="48" x2="164" y2="68" stroke="#f59e0b" stroke-width="2.5"/>
+            <circle cx="164" cy="70" r="3.5" fill="#f59e0b"/>
+            <path d="M126,104 L110,92" stroke="#10b981" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-wide uppercase mb-2">
+        Ages 7–9 • Independent Math Trainer
+      </span>
+      <h1 class="font-fun text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        Dino Math Quest
+      </h1>
+      <p class="text-slate-300 text-xs sm:text-sm mt-1 mb-5">
+        Learn with Professor Rex across 10 Jurassic Zones!
+      </p>
+
+      <!-- Active Player Picker & Name Entry on Front Page -->
+      <div class="bg-slate-800/75 border border-slate-700 rounded-2xl p-4 text-left mb-4">
+        <label for="cover-player-name" class="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+          Who is playing today?
+        </label>
+        <div class="flex gap-2 mb-3">
+          <input
+            id="cover-player-name"
+            type="text"
+            maxlength="18"
+            placeholder="Enter child's name (e.g. Alice)"
+            class="min-w-0 flex-1 bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          />
+          <button
+            id="cover-add-btn"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow transition"
+          >
+            Save
+          </button>
+        </div>
+
+        <div id="cover-profile-list" class="flex flex-wrap gap-2"></div>
+        <p id="cover-active-hint" class="text-xs text-slate-400 mt-2"></p>
+      </div>
+
+      <!-- Start Adventure CTA -->
+      <button
+        id="cover-start-btn"
+        class="w-full py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-fun font-bold text-lg shadow-lg transition active:scale-[0.98]"
+      >
+        Start Adventure 🚀
+      </button>
+
+      <div class="mt-4 flex items-center justify-center gap-4 text-xs text-slate-400">
+        <button id="cover-parent-btn" class="hover:text-amber-300 underline underline-offset-4 transition">
+          Parent Snapshot
+        </button>
+        <span>•</span>
+        <button id="cover-music-btn" class="hover:text-amber-300 transition">
+          🎵 Music: OFF
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. CLEAN TOP HEADER (MAP / QUIZ / BOSS) ==================== -->
+  <header id="app-header" class="hidden-view sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-700/80 px-2.5 sm:px-5 py-2">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <button id="btn-home" class="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 shrink-0 transition" title="Back to Main Page">
+          <span>🏠</span><span class="hidden sm:inline">Home</span>
+        </button>
+        <div class="h-9 px-2.5 sm:px-3 rounded-xl bg-emerald-900/70 border border-emerald-500/40 text-xs font-bold text-emerald-200 whitespace-nowrap inline-flex items-center gap-1 min-w-0">
+          <span class="shrink-0">👤</span>
+          <span id="hud-player-name" class="truncate max-w-[72px] sm:max-w-[140px]">Explorer</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="h-9 px-2.5 sm:px-3 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-1 shrink-0">
+          <span>🪙</span><span id="hud-coins">0</span>
+        </div>
+        <div class="hidden sm:inline-flex h-9 px-3 rounded-xl bg-yellow-500/20 border border-yellow-400/40 text-yellow-200 text-xs font-bold whitespace-nowrap items-center justify-center gap-1 shrink-0">
+          <span>⭐</span><span id="hud-stars">0</span>/<span id="hud-stars-max">150</span>
+        </div>
+        <button id="btn-shop" class="h-9 px-2.5 sm:px-3 rounded-xl bg-purple-600/80 hover:bg-purple-500 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-1 shrink-0 transition" title="Shop">
+          <span>🛒</span><span class="hidden sm:inline">Shop</span>
+        </button>
+        <button id="btn-parent" class="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-1 shrink-0 transition" title="Parent Snapshot">
+          <span>📊</span><span class="hidden sm:inline">Parent</span>
+        </button>
+        <button id="btn-music" class="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold inline-flex items-center justify-center shrink-0 transition" title="Toggle Background Music">
+          🎵
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. MAIN CONTENT ==================== -->
+  <main id="app-main" class="hidden-view max-w-4xl mx-auto p-3 sm:p-5 pb-16">
+
+    <!-- MAP VIEW -->
+    <section id="view-map" class="space-y-4">
+      <!-- Daily Dino Quest -->
+      <div class="bg-slate-800/85 border border-amber-400/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold uppercase">Daily Dino Quest</span>
+            <span class="text-xs text-emerald-300 font-semibold">🔥 Streak: <span id="daily-streak">0</span>d</span>
+          </div>
+          <p id="daily-quest-text" class="text-sm font-semibold text-white">Answer 5 questions correctly today</p>
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mt-2">
+            <div id="daily-quest-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="daily-claim-btn" disabled class="px-4 py-2 rounded-xl bg-slate-700 text-slate-400 text-xs font-bold transition disabled:cursor-not-allowed">
+          Claim +50 🪙
+        </button>
+      </div>
+
+      <!-- Dino Hatchery (Mystery Egg) -->
+      <div class="bg-gradient-to-r from-emerald-950/90 to-teal-950/90 border border-emerald-400/30 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1">
+          <div id="hatch-egg-icon" class="text-4xl animate-float">🥚</div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Dino Hatchery</span>
+              <span id="hatch-progress-text" class="text-[11px] font-bold text-amber-300">0/10 to hatch</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden mt-1.5">
+              <div id="hatch-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="hatch-collection" class="text-xs text-slate-300 mt-1.5 flex flex-wrap items-center gap-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reward Contract Banner (if active) -->
+      <div id="reward-banner" class="hidden-view bg-gradient-to-r from-amber-500/20 to-yellow-500/10 border border-amber-400/50 rounded-2xl p-3 flex items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm">
+          <span class="font-bold text-amber-300">🏆 Goal:</span>
+          <span id="reward-banner-text" class="text-white"></span>
+        </div>
+        <span id="reward-banner-progress" class="text-xs font-bold text-amber-200 whitespace-nowrap"></span>
+      </div>
+
+      <!-- Test / Unlock All -->
+      <div class="flex items-center justify-between">
+        <h2 class="font-fun text-xl font-bold text-orange-200 drop-shadow">Jurassic Island Journey 🏝️</h2>
+        <button id="btn-unlock-all" class="text-xs px-3 py-1.5 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-pink-400/40 text-pink-100 font-semibold transition">
+          🔓 Test Mode: OFF
+        </button>
+      </div>
+
+      <div id="zones-grid" class="relative py-4 px-2 space-y-6"></div>
+    </section>
+
+    <!-- QUIZ VIEW (CLEAN, NO CLUTTER) -->
+    <section id="view-quiz" class="hidden-view max-w-xl mx-auto">
+      <div class="flex items-center justify-between mb-3">
+        <button id="btn-quiz-back" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+          ← Map
+        </button>
+        <div class="text-center">
+          <div id="quiz-zone-title" class="text-xs font-bold text-amber-300 uppercase tracking-wider">Zone</div>
+          <div id="quiz-progress-text" class="text-xs text-slate-300">Question 1 / 5</div>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-emerald-300">
+          ✅ <span id="quiz-score">0</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-700 rounded-3xl p-5 sm:p-6 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="quiz-type-badge" class="px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold uppercase">Standard</span>
+            <span id="quiz-combo-badge" class="hidden-view px-2.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-200 text-[11px] font-bold animate-pop">🔥 2x</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-read-aloud" class="px-3 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-xs font-bold transition">
+              🔊 Read
+            </button>
+            <button id="btn-toggle-scratch" class="px-3 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold transition">
+              ✏️ Workpad
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Area (SVG clock, fraction pie/bar, shapes) -->
+        <div id="quiz-visual" class="flex justify-center mb-3"></div>
+
+        <!-- Question Text -->
+        <p id="quiz-question-text" class="font-fun text-xl sm:text-2xl text-white text-center leading-snug mb-5">
+          Loading question...
+        </p>
+
+        <!-- On-Screen Scratchpad -->
+        <div id="scratchpad-panel" class="hidden-view mb-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold text-amber-300 uppercase">Show your work here</span>
+            <button id="btn-clear-scratch" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
+              Clear
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl p-1 border-2 border-dashed border-amber-400 shadow-inner">
+            <canvas id="scratch-canvas" class="w-full h-36 block rounded-xl" style="background:#ffffff !important;"></canvas>
+          </div>
+        </div>
+
+        <!-- Answer Options -->
+        <div id="quiz-options" class="grid grid-cols-2 gap-3"></div>
+
+        <!-- Instant Feedback (Auto-next, no Continue button) -->
+        <div id="quiz-feedback" class="min-h-[28px] mt-4 text-center text-sm font-bold"></div>
+      </div>
+    </section>
+
+    <!-- BOSS BATTLE VIEW -->
+    <section id="view-boss" class="hidden-view max-w-xl mx-auto">
+      <div class="flex items-center justify-between mb-3">
+        <button id="btn-boss-back" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+          ← Map
+        </button>
+        <div class="text-xs font-bold text-rose-300 uppercase tracking-wider" id="boss-zone-label">BOSS ARENA</div>
+        <div class="text-xs font-bold text-amber-300">⏱ <span id="boss-timer">20</span>s</div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-rose-500/40 rounded-3xl p-5 shadow-xl text-center">
+        <div class="relative inline-block">
+          <div class="text-6xl mb-2 transition-transform" id="boss-emoji">🦖</div>
+          <div id="boss-dmg-layer" class="pointer-events-none"></div>
+        </div>
+        <h3 class="font-fun text-2xl font-bold text-white mb-2" id="boss-name">King T-Rex</h3>
+        <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-600 mb-1">
+          <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+        </div>
+        <p class="text-xs text-slate-300 mb-4">HP: <span id="boss-hp-text">100</span>/<span id="boss-hp-max">100</span> • 🔨 <span id="boss-hammer-name">Wood Club</span></p>
+
+        <!-- Visual Area for Boss Questions (Clock, Fractions, Shapes) -->
+        <div id="boss-visual" class="flex justify-center mb-3 empty:hidden"></div>
+
+        <p id="boss-question-text" class="font-fun text-xl text-amber-200 mb-4">Ready?</p>
+        <div id="boss-options" class="grid grid-cols-2 gap-3"></div>
+        <div id="boss-feedback" class="min-h-[26px] mt-3 text-sm font-bold"></div>
+      </div>
+    </section>
+
+    <!-- RESULT / PASS GATE VIEW -->
+    <section id="view-result" class="hidden-view max-w-md mx-auto">
+      <div class="bg-slate-900/90 border border-emerald-500/40 rounded-3xl p-6 text-center shadow-2xl animate-pop">
+        <div id="result-emoji" class="text-6xl mb-2">🎉</div>
+        <h2 id="result-title" class="font-fun text-3xl font-bold text-white mb-1">Stage Cleared!</h2>
+        <p id="result-subtitle" class="text-sm text-emerald-200 mb-4">Awesome math skills!</p>
+        <div id="result-stars" class="text-3xl mb-4">⭐⭐⭐</div>
+        <div class="bg-slate-800/80 rounded-2xl p-3 text-sm mb-5 flex justify-around">
+          <div><div class="text-slate-400 text-xs">Score</div><div id="result-score" class="font-bold text-white">5 / 5</div></div>
+          <div><div class="text-slate-400 text-xs">Earned</div><div id="result-coins" class="font-bold text-amber-300">+25 🪙</div></div>
+        </div>
+        <div class="flex gap-2 justify-center">
+          <button id="result-btn-map" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold">Map</button>
+          <button id="result-btn-retry" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-bold">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 4. SHOP MODAL ==================== -->
+  <div id="modal-shop" class="hidden-view fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-purple-500/40 rounded-3xl p-5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-fun text-2xl font-bold text-purple-200">Dino Hero Shop</h3>
+        <button id="close-shop" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-3">Upgrade your hammer for bonus boss damage! Coins: <strong class="text-amber-300" id="shop-coins">0</strong> 🪙</p>
+      <div id="shop-hammers" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. PARENT SNAPSHOT MODAL ==================== -->
+  <div id="modal-parent" class="hidden-view fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-600 rounded-3xl p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-fun text-2xl font-bold text-white">Parent Snapshot</h3>
+          <p class="text-xs text-slate-400">Player: <span id="parent-player-name" class="text-emerald-300 font-semibold">Explorer</span></p>
+        </div>
+        <button id="close-parent" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 text-center">
+        <div class="bg-slate-800 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">Answered</div>
+          <div id="parent-total" class="font-bold text-white text-lg">0</div>
+        </div>
+        <div class="bg-slate-800 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">Accuracy</div>
+          <div id="parent-acc" class="font-bold text-emerald-300 text-lg">0%</div>
+        </div>
+        <div class="bg-slate-800 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">Active Time</div>
+          <div id="parent-time" class="font-bold text-sky-300 text-lg">0m</div>
+        </div>
+        <div class="bg-slate-800 rounded-xl p-2.5">
+          <div class="text-[11px] text-slate-400">Tab Away</div>
+          <div id="parent-away" class="font-bold text-rose-300 text-lg">0x</div>
+        </div>
+      </div>
+
+      <!-- Strongest vs Weakest + Rescue Mission -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+        <div class="bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3">
+          <div class="text-[11px] text-emerald-300 font-bold uppercase">Strongest Topic</div>
+          <div id="parent-strong" class="text-sm font-semibold text-white mt-0.5">—</div>
+        </div>
+        <div class="bg-rose-950/60 border border-rose-500/30 rounded-xl p-3">
+          <div class="text-[11px] text-rose-300 font-bold uppercase">Needs Practice</div>
+          <div id="parent-weak" class="text-sm font-semibold text-white mt-0.5">—</div>
+        </div>
+      </div>
+
+      <button id="btn-rescue-mission" class="w-full py-2.5 mb-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
+        🚑 Start 5-Min Rescue Mission (Weakest Topic)
+      </button>
+
+      <!-- Real-Life Reward Contract -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 mb-4">
+        <div class="text-xs font-bold text-amber-300 uppercase mb-2">🏆 Real-Life Reward Contract</div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="reward-goal-input" type="number" min="5" max="150" placeholder="Stars (e.g. 30)" class="w-full sm:w-28 bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <input id="reward-text-input" type="text" placeholder="Reward (e.g. 30 min YouTube)" class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <button id="reward-save-btn" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Save</button>
+        </div>
+      </div>
+
+      <!-- Per-zone bars -->
+      <div class="mb-4">
+        <div class="text-xs font-bold text-slate-300 uppercase mb-2">Topic Accuracy Breakdown</div>
+        <div id="parent-zone-bars" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap gap-2 justify-between border-t border-slate-700 pt-3">
+        <button id="btn-print-report" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">
+          🖨️ Print / Save PDF
+        </button>
+        <button id="btn-reset-profile" class="px-4 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-bold text-xs">
+          Reset This Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="hidden-view fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-800 border border-amber-400/50 text-amber-200 text-xs font-bold shadow-xl"></div>
+
+  <script>
+    // ==================== ZONES & ITEMS ====================
+    const ZONES = [
+      { id: 'add',   name: 'Fern Valley',     subtitle: 'Addition',           emoji: '🦕', boss: 'Triceratops',   bossEmoji: '🦕' },
+      { id: 'sub',   name: 'Amber Cave',      subtitle: 'Subtraction',        emoji: '🦴', boss: 'Stegosaurus',   bossEmoji: '🦴' },
+      { id: 'mul',   name: 'Raptor River',    subtitle: 'Multiply (2–12)',    emoji: '🦖', boss: 'Velociraptor',  bossEmoji: '🦖' },
+      { id: 'div',   name: 'Volcano Ridge',   subtitle: 'Division',           emoji: '🌋', boss: 'Ankylosaurus',  bossEmoji: '🌋' },
+      { id: 'time',  name: 'Clockwork Jungle',subtitle: 'Time & Clocks',      emoji: '⏰', boss: 'Chrono Raptor', bossEmoji: '⏰' },
+      { id: 'frac',  name: 'Fraction Falls',  subtitle: 'Fractions (2–10)',   emoji: '🍕', boss: 'Split-Rex',     bossEmoji: '🍕' },
+      { id: 'place', name: 'Amber Peaks',     subtitle: 'Place Value',        emoji: '🔢', boss: 'Gigantosaurus', bossEmoji: '🔢' },
+      { id: 'shape', name: 'Shape Oasis',     subtitle: 'Shapes & Sides',     emoji: '📐', boss: 'Hexa-Dino',     bossEmoji: '📐' },
+      { id: 'money', name: 'Coin Crater',     subtitle: 'Money & Change',     emoji: '🪙', boss: 'Gold-Rex',      bossEmoji: '🪙' },
+      { id: 'mix',   name: 'T-Rex Canyon',    subtitle: 'Mix Math Final',     emoji: '👑', boss: 'King T-Rex',    bossEmoji: '🦖' }
+    ];
+
+    const HAMMERS = [
+      { id: 'wood',    name: 'Wood Club',      dmg: 20, cost: 0,   emoji: '🪵' },
+      { id: 'bone',    name: 'Bone Smasher',   dmg: 28, cost: 60,  emoji: '🦴' },
+      { id: 'amber',   name: 'Amber Hammer',   dmg: 38, cost: 140, emoji: '🔶' },
+      { id: 'volcano', name: 'Volcano Hammer', dmg: 50, cost: 260, emoji: '🌋' }
+    ];
+
+    const DINO_NAMES = ['Zola', 'Rexy', 'Koko', 'Bibo', 'Dido', 'Trixi', 'Spike'];
+    const DINO_ITEMS = ['ferns', 'amber gems', 'dino eggs', 'berries', 'shells'];
+    const HATCH_DINOS = ['🦕', '🦖', '🐊', '🐢', '🦎', '🐉'];
+    const STORAGE_KEY = 'dino_math_quest_profiles_v4';
+
+    // ==================== STATE & MULTI-PROFILE ====================
+    let db = { activeId: null, profiles: {} };
+    let state = null;
+    let testUnlockAll = false;
+
+    let quizCtx = null;
+    let bossCtx = null;
+    let bossInterval = null;
+    let bgmInterval = null;
+    let bgmOn = false;
+    let audioCtx = null;
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function createDefaultState(name) {
+      const stages = {};
+      const stats = {};
+      ZONES.forEach(z => {
+        stages[z.id] = [0, 0, 0, 0, 0];
+        stats[z.id] = { correct: 0, total: 0 };
+      });
+      return {
+        name: name || 'Explorer',
+        coins: 0,
+        ownedHammers: ['wood'],
+        equippedHammer: 'wood',
+        stages,
+        stats,
+        streak: 0,
+        lastPlayDate: '',
+        daily: { date: getTodayKey(), progress: 0, goal: 5, claimed: false },
+        playSeconds: 0,
+        awayCount: 0,
+        rewardGoalStars: 0,
+        rewardText: '',
+        eggProgress: 0,
+        hatchedDinos: []
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) db = JSON.parse(raw);
+      } catch (e) {}
+      if (!db.profiles || Object.keys(db.profiles).length === 0) {
+        const id = 'p_default';
+        db.profiles = { [id]: createDefaultState('Alice') };
+        db.activeId = id;
+      }
+      if (!db.activeId || !db.profiles[db.activeId]) {
+        db.activeId = Object.keys(db.profiles)[0];
+      }
+      state = db.profiles[db.activeId];
+      ensureDaily();
+      saveDB();
+    }
+
+    function saveDB() {
+      try {
+        db.profiles[db.activeId] = state;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function ensureDaily() {
+      const today = getTodayKey();
+      if (!state.daily || state.daily.date !== today) {
+        state.daily = { date: today, progress: 0, goal: 5, claimed: false };
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden-view');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden-view'), 2200);
+    }
+
+    function getTotalStars() {
+      let total = 0;
+      ZONES.forEach(z => (state.stages[z.id] || []).forEach(s => total += s));
+      return total;
+    }
+
+    // ==================== AUDIO (BGM + READ ALOUD) ====================
+    function toggleBGM() {
+      bgmOn = !bgmOn;
+      document.getElementById('btn-music').textContent = bgmOn ? '🔊' : '🎵';
+      document.getElementById('cover-music-btn').textContent = bgmOn ? '🔊 Music: ON' : '🎵 Music: OFF';
+      if (bgmOn) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 349.23];
+        let step = 0;
+        bgmInterval = setInterval(() => {
+          try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = notes[step % notes.length];
+            gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.36);
+            step++;
+          } catch (e) {}
+        }, 420);
+      } else {
+        clearInterval(bgmInterval);
+      }
+    }
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playSFX(type, combo = 1) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          const base = 523.25 + Math.min(combo, 6) * 55;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.14);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        } else if (type === 'bonk') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.21);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.1);
+            g.gain.setValueAtTime(0.12, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.28);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + idx * 0.1); o.stop(now + idx * 0.1 + 0.3);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti(count = 28) {
+      const colors = ['#facc15', '#34d399', '#38bdf8', '#fb7185', '#c084fc', '#fb923c'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = `${1.2 + Math.random() * 1.4}s`;
+        el.style.animationDelay = `${Math.random() * 0.25}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2900);
+      }
+    }
+
+    function addEggProgress(amount = 1) {
+      state.eggProgress = (state.eggProgress || 0) + amount;
+      if (!state.hatchedDinos) state.hatchedDinos = [];
+      if (state.eggProgress >= 10) {
+        state.eggProgress -= 10;
+        const newDino = HATCH_DINOS[state.hatchedDinos.length % HATCH_DINOS.length];
+        state.hatchedDinos.push(newDino);
+        launchConfetti(32);
+        playSFX('win');
+        showToast(`🐣 EGG HATCHED! You got ${newDino}!`);
+      }
+    }
+
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('Read aloud works best in Chrome/Safari once live.');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 0.88;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast('Audio blocked in preview sandbox.');
+      }
+    }
+
+    // ==================== FOCUS GUARD & PLAY TIMER ====================
+    setInterval(() => {
+      if (!document.hidden && state) {
+        state.playSeconds = (state.playSeconds || 0) + 1;
+      }
+    }, 1000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state) {
+        state.awayCount = (state.awayCount || 0) + 1;
+        saveDB();
+      }
+    });
+
+    // ==================== SVG HELPERS ====================
+    function buildClockSvg(hour, minute) {
+      let nums = '';
+      for (let i = 1; i <= 12; i++) {
+        const ang = (i * 30 - 90) * Math.PI / 180;
+        const x = 75 + Math.cos(ang) * 53;
+        const y = 75 + Math.sin(ang) * 53 + 4;
+        nums += `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">${i}</text>`;
+      }
+      const hAng = (((hour % 12) + minute / 60) * 30 - 90) * Math.PI / 180;
+      const mAng = (minute * 6 - 90) * Math.PI / 180;
+      const hx = 75 + Math.cos(hAng) * 30, hy = 75 + Math.sin(hAng) * 30;
+      const mx = 75 + Math.cos(mAng) * 44, my = 75 + Math.sin(mAng) * 44;
+      return `<svg viewBox="0 0 150 150" class="w-36 h-36 bg-white rounded-full border-4 border-amber-400 shadow">
+        <circle cx="75" cy="75" r="68" fill="#fefce8"/>
+        ${nums}
+        <line x1="75" y1="75" x2="${hx}" y2="${hy}" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="75" y1="75" x2="${mx}" y2="${my}" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="75" cy="75" r="4.5" fill="#0f172a"/>
+      </svg>`;
+    }
+
+    function buildFractionSvg(num, den, useBar) {
+      if (useBar) {
+        let segs = '';
+        const w = 180 / den;
+        for (let i = 0; i < den; i++) {
+          segs += `<rect x="${10 + i * w}" y="15" width="${w - 2}" height="34" rx="4" fill="${i < num ? '#f59e0b' : '#e2e8f0'}" stroke="#1e293b" stroke-width="1.5"/>`;
+        }
+        return `<svg viewBox="0 0 200 64" class="w-52 h-16 bg-white rounded-xl p-1">${segs}</svg>`;
+      }
+      let slices = '';
+      for (let i = 0; i < den; i++) {
+        const a1 = (i * 360 / den - 90) * Math.PI / 180;
+        const a2 = ((i + 1) * 360 / den - 90) * Math.PI / 180;
+        const x1 = 55 + 44 * Math.cos(a1), y1 = 55 + 44 * Math.sin(a1);
+        const x2 = 55 + 44 * Math.cos(a2), y2 = 55 + 44 * Math.sin(a2);
+        const large = (360 / den) > 180 ? 1 : 0;
+        slices += `<path d="M55,55 L${x1},${y1} A44,44 0 ${large},1 ${x2},${y2} Z" fill="${i < num ? '#10b981' : '#e2e8f0'}" stroke="#0f172a" stroke-width="1.5"/>`;
+      }
+      return `<svg viewBox="0 0 110 110" class="w-28 h-28 bg-white rounded-full p-1">${slices}</svg>`;
+    }
+
+    function buildShapeSvg(sides) {
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const a = (i * 360 / sides - 90) * Math.PI / 180;
+        pts.push(`${55 + 38 * Math.cos(a)},${55 + 38 * Math.sin(a)}`);
+      }
+      return `<svg viewBox="0 0 110 110" class="w-28 h-28 bg-white rounded-2xl p-1"><polygon points="${pts.join(' ')}" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/></svg>`;
+    }
+
+    // ==================== QUESTION GENERATOR ====================
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = arr => arr[rand(0, arr.length - 1)];
+
+    function generateUniqueQuestion(zoneId, usedKeys) {
+      let q = generateQuestion(zoneId);
+      let tries = 0;
+      const getKey = item => `${item.type}|${item.text}|${item.answer}`;
+      while (usedKeys && usedKeys.has(getKey(q)) && tries < 25) {
+        q = generateQuestion(zoneId);
+        tries++;
+      }
+      if (usedKeys) usedKeys.add(getKey(q));
+      return q;
+    }
+
+    function makeNumericOptions(ans, spread = 4) {
+      const set = new Set([ans]);
+      while (set.size < 4) {
+        const cand = ans + rand(-spread, spread);
+        if (cand >= 0 && cand !== ans) set.add(cand);
+      }
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    function generateQuestion(zoneId) {
+      if (zoneId === 'mix') {
+        const pool = ['add', 'sub', 'mul', 'div', 'time', 'frac', 'place', 'shape', 'money'];
+        return generateQuestion(pick(pool));
+      }
+      const dino = pick(DINO_NAMES);
+      const item = pick(DINO_ITEMS);
+
+      if (zoneId === 'add') {
+        const a = rand(4, 25), b = rand(3, 18), ans = a + b;
+        if (Math.random() < 0.45) {
+          return { type: 'Word Problem', text: `${dino} has ${a} ${item} and found ${b} more. How many ${item} in total?`, answer: String(ans), options: makeNumericOptions(ans, 6).map(String), visual: '' };
+        }
+        return { type: 'Standard', text: `${a} + ${b} = ?`, answer: String(ans), options: makeNumericOptions(ans, 6).map(String), visual: '' };
+      }
+
+      if (zoneId === 'sub') {
+        const a = rand(12, 35), b = rand(3, a - 2), ans = a - b;
+        if (Math.random() < 0.45) {
+          return { type: 'Word Problem', text: `${dino} had ${a} ${item} and lost ${b}. How many ${item} are left?`, answer: String(ans), options: makeNumericOptions(ans, 5).map(String), visual: '' };
+        }
+        return { type: 'Standard', text: `${a} − ${b} = ?`, answer: String(ans), options: makeNumericOptions(ans, 5).map(String), visual: '' };
+      }
+
+      if (zoneId === 'mul') {
+        const useHard = (quizCtx && quizCtx.zoneId === 'mul' && quizCtx.stageIdx >= 2) || (bossCtx && bossCtx.zoneId === 'mul');
+        const maxFactor = useHard ? 12 : 5;
+        const a = rand(2, maxFactor), b = rand(2, useHard ? 12 : 9), ans = a * b;
+        return { type: `Multiply (2–${maxFactor})`, text: `${a} × ${b} = ?`, answer: String(ans), options: makeNumericOptions(ans, useHard ? 12 : 6).map(String), visual: '' };
+      }
+
+      if (zoneId === 'div') {
+        const b = rand(2, 8), ans = rand(2, 9), a = b * ans;
+        return { type: 'Divide', text: `${a} ÷ ${b} = ?`, answer: String(ans), options: makeNumericOptions(ans, 4).map(String), visual: '' };
+      }
+
+      if (zoneId === 'time') {
+        const h = rand(1, 12);
+        const m = pick([0, 15, 30, 45]);
+        const fmt = (hh, mm) => `${hh}:${mm === 0 ? '00' : mm}`;
+        const ans = fmt(h, m);
+        const set = new Set([ans]);
+        while (set.size < 4) set.add(fmt(rand(1, 12), pick([0, 15, 30, 45])));
+        return { type: 'Clock', text: 'What time does the clock show?', answer: ans, options: Array.from(set).sort(() => Math.random() - 0.5), visual: buildClockSvg(h, m) };
+      }
+
+      if (zoneId === 'frac') {
+        const den = rand(2, 10), num = rand(1, den - 1);
+        const ans = `${num}/${den}`;
+        const set = new Set([ans]);
+        while (set.size < 4) {
+          const d2 = rand(2, 10), n2 = rand(1, d2 - 1);
+          set.add(`${n2}/${d2}`);
+        }
+        return { type: 'Fractions', text: 'What fraction is shaded?', answer: ans, options: Array.from(set).sort(() => Math.random() - 0.5), visual: buildFractionSvg(num, den, Math.random() < 0.5) };
+      }
+
+      if (zoneId === 'place') {
+        const h = rand(1, 9), t = rand(0, 9), o = rand(0, 9);
+        const n = h * 100 + t * 10 + o;
+        return { type: 'Place Value', text: `In ${n}, what is the value of the tens digit?`, answer: String(t * 10), options: makeNumericOptions(t * 10, 20).map(String), visual: '' };
+      }
+
+      if (zoneId === 'shape') {
+        const shapes = [
+          { name: 'Triangle', sides: 3 }, { name: 'Square', sides: 4 }, { name: 'Pentagon', sides: 5 },
+          { name: 'Hexagon', sides: 6 }, { name: 'Heptagon', sides: 7 }, { name: 'Octagon', sides: 8 },
+          { name: 'Nonagon', sides: 9 }, { name: 'Decagon', sides: 10 }
+        ];
+        const s = pick(shapes);
+        return { type: 'Shapes', text: `How many sides does a ${s.name} have?`, answer: String(s.sides), options: makeNumericOptions(s.sides, 3).map(String), visual: buildShapeSvg(s.sides) };
+      }
+
+      // money
+      const total = rand(15, 50), price = rand(4, total - 2), ans = total - price;
+      return {
+        type: 'Money',
+        text: `${dino} has ${total} coins and buys a snack for ${price} coins. How many coins does ${dino} have left?`,
+        answer: String(ans),
+        options: makeNumericOptions(ans, 6).map(String),
+        visual: ''
+      };
+    }
+
+    // ==================== VIEWS & RENDERING ====================
+    function showView(name) {
+      const isCover = name === 'cover';
+      document.getElementById('view-cover').classList.toggle('hidden-view', !isCover);
+      document.getElementById('app-header').classList.toggle('hidden-view', isCover);
+      document.getElementById('app-main').classList.toggle('hidden-view', isCover);
+      ['map', 'quiz', 'boss', 'result'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden-view', v !== name);
+      });
+      if (name === 'cover') renderCoverProfiles();
+      if (name === 'map') renderMap();
+    }
+
+    function renderCoverProfiles() {
+      const list = document.getElementById('cover-profile-list');
+      list.innerHTML = '';
+      Object.entries(db.profiles).forEach(([id, prof]) => {
+        const active = id === db.activeId;
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          active
+            ? 'bg-emerald-400 text-slate-950 border-emerald-300'
+            : 'bg-slate-900 text-slate-200 border-slate-600 hover:border-amber-400'
+        }`;
+        btn.textContent = `${active ? '✓ ' : ''}${prof.name}`;
+        btn.onclick = () => {
+          db.activeId = id;
+          state = db.profiles[id];
+          ensureDaily();
+          saveDB();
+          renderCoverProfiles();
+          updateHud();
+        };
+        list.appendChild(btn);
+      });
+      document.getElementById('cover-active-hint').textContent = `Selected: ${state.name} • Progress is saved automatically.`;
+    }
+
+    function updateHud() {
+      document.getElementById('hud-player-name').textContent = state.name;
+      document.getElementById('hud-coins').textContent = state.coins;
+      document.getElementById('hud-stars').textContent = getTotalStars();
+      document.getElementById('hud-stars-max').textContent = ZONES.length * 15;
+    }
+
+    function renderMap() {
+      updateHud();
+      ensureDaily();
+      document.getElementById('daily-streak').textContent = state.streak || 0;
+      const pct = Math.min(100, Math.round((state.daily.progress / state.daily.goal) * 100));
+      document.getElementById('daily-quest-bar').style.width = `${pct}%`;
+      const claimBtn = document.getElementById('daily-claim-btn');
+      if (state.daily.claimed) {
+        claimBtn.disabled = true;
+        claimBtn.textContent = 'Claimed ✅';
+        claimBtn.className = 'px-4 py-2 rounded-xl bg-emerald-900/60 text-emerald-300 text-xs font-bold';
+      } else if (state.daily.progress >= state.daily.goal) {
+        claimBtn.disabled = false;
+        claimBtn.textContent = 'Claim +50 🪙';
+        claimBtn.className = 'px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold animate-pulse';
+      } else {
+        claimBtn.disabled = true;
+        claimBtn.textContent = `${state.daily.progress}/${state.daily.goal}`;
+        claimBtn.className = 'px-4 py-2 rounded-xl bg-slate-700 text-slate-300 text-xs font-bold';
+      }
+
+      // Dino Hatchery UI
+      const eggProg = state.eggProgress || 0;
+      const hatched = state.hatchedDinos || [];
+      document.getElementById('hatch-progress-text').textContent = `${eggProg}/10 to hatch`;
+      document.getElementById('hatch-bar').style.width = `${Math.min(100, eggProg * 10)}%`;
+      document.getElementById('hatch-egg-icon').textContent = eggProg >= 7 ? '🐣' : '🥚';
+      const col = document.getElementById('hatch-collection');
+      col.innerHTML = hatched.length
+        ? `<span class="text-slate-400 mr-1">Hatched:</span> ${hatched.map(d => `<span class="text-base">${d}</span>`).join('')}`
+        : `<span class="text-slate-400">Answer correctly to hatch your first Baby Dino!</span>`;
+
+      const rBanner = document.getElementById('reward-banner');
+      if (state.rewardGoalStars > 0 && state.rewardText) {
+        rBanner.classList.remove('hidden-view');
+        const stars = getTotalStars();
+        document.getElementById('reward-banner-text').textContent = `${state.rewardText}`;
+        document.getElementById('reward-banner-progress').textContent =
+          stars >= state.rewardGoalStars ? '🎉 UNLOCKED!' : `${stars}/${state.rewardGoalStars} ⭐`;
+      } else {
+        rBanner.classList.add('hidden-view');
+      }
+
+      const grid = document.getElementById('zones-grid');
+      grid.innerHTML = '';
+      grid.className = 'relative py-4 px-1 sm:px-4 space-y-6';
+
+      // Winding S-curve SVG sea route behind islands (visible on BOTH mobile & desktop!)
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 100 1000');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('class', 'block absolute inset-0 w-full h-full pointer-events-none z-0');
+
+      const dParts = [];
+      for (let i = 0; i < ZONES.length; i++) {
+        const x = i % 2 === 0 ? 28 : 72;
+        const y = 55 + i * 96;
+        if (i === 0) {
+          dParts.push(`M ${x} ${y}`);
+        } else {
+          const prevX = (i - 1) % 2 === 0 ? 28 : 72;
+          const prevY = 55 + (i - 1) * 96;
+          const midY = (prevY + y) / 2;
+          dParts.push(`C ${prevX} ${midY}, ${x} ${midY}, ${x} ${y}`);
+        }
+      }
+
+      const pathGlow = document.createElementNS(svgNS, 'path');
+      pathGlow.setAttribute('d', dParts.join(' '));
+      pathGlow.setAttribute('fill', 'none');
+      pathGlow.setAttribute('stroke', 'rgba(255, 237, 213, 0.28)');
+      pathGlow.setAttribute('stroke-width', '3.5');
+      pathGlow.setAttribute('stroke-linecap', 'round');
+
+      const pathDashed = document.createElementNS(svgNS, 'path');
+      pathDashed.setAttribute('d', dParts.join(' '));
+      pathDashed.setAttribute('fill', 'none');
+      pathDashed.setAttribute('stroke', '#fed7aa');
+      pathDashed.setAttribute('stroke-width', '1.8');
+      pathDashed.setAttribute('stroke-dasharray', '3 3');
+      pathDashed.setAttribute('stroke-linecap', 'round');
+
+      svg.appendChild(pathGlow);
+      svg.appendChild(pathDashed);
+      grid.appendChild(svg);
+
+      const DECO = ['🌴', '⛵', '🪨', '🌋', '🦀', '🐚', '🌴', '⛵', '🦖', '🏆'];
+
+      ZONES.forEach((z, zIdx) => {
+        const arr = state.stages[z.id] || [0, 0, 0, 0, 0];
+        const zoneStars = arr.reduce((a, b) => a + b, 0);
+        const zoneCleared = arr[4] > 0;
+        const alignRight = zIdx % 2 === 1;
+
+        const row = document.createElement('div');
+        row.className = `relative z-10 flex items-center ${alignRight ? 'justify-end' : 'justify-start'}`;
+
+        // Cute floating map decoration visible on both mobile and desktop
+        const decoEl = document.createElement('div');
+        decoEl.className = `flex items-center justify-center text-4xl sm:text-7xl lg:text-8xl opacity-95 drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] animate-wave absolute ${alignRight ? 'left-1 sm:left-[10%] lg:left-[14%]' : 'right-1 sm:right-[10%] lg:right-[14%]'} pointer-events-none select-none z-0`;
+        decoEl.textContent = DECO[zIdx % DECO.length];
+        row.appendChild(decoEl);
+
+        const card = document.createElement('div');
+        card.className = `island-card relative z-10 w-[86%] sm:w-[46%] border-2 ${
+          zoneCleared ? 'border-orange-300' : 'border-pink-400/70'
+        } rounded-[2rem] p-4 flex flex-col gap-3 transition hover:-translate-y-1 hover:border-orange-200`;
+
+        // Mini horizontal stepping stones for Stages 1-4 + Boss
+        let stageBtns = '';
+        for (let s = 0; s < 5; s++) {
+          const unlocked = testUnlockAll || s === 0 || arr[s - 1] > 0;
+          const isBoss = s === 4;
+          const stars = arr[s];
+          const connector = s < 4
+            ? `<div class="h-1.5 flex-1 rounded-full ${stars > 0 ? 'bg-orange-400' : 'bg-purple-950/80'}"></div>`
+            : '';
+
+          stageBtns += `
+            <button data-zone="${z.id}" data-stage="${s}" ${unlocked ? '' : 'disabled'}
+              class="stage-btn shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center font-fun font-bold text-xs border-2 transition active:scale-90 ${
+                unlocked
+                  ? (isBoss
+                      ? 'bg-gradient-to-b from-orange-400 to-rose-600 hover:from-orange-300 hover:to-rose-500 border-yellow-200 text-white shadow-md'
+                      : (stars > 0
+                          ? 'bg-orange-400 hover:bg-orange-300 border-yellow-100 text-purple-950'
+                          : 'bg-pink-400 hover:bg-pink-300 border-pink-100 text-purple-950 animate-pulse'))
+                  : 'bg-purple-950/80 border-purple-700 text-purple-400 cursor-not-allowed'
+              }"
+              title="${isBoss ? 'Boss Battle' : 'Stage ' + (s + 1)}">
+              <span>${isBoss ? '👹' : (unlocked ? s + 1 : '🔒')}</span>
+              <span class="text-[8px] leading-none mt-0.5">${stars ? '⭐'.repeat(stars) : ''}</span>
+            </button>${connector}`;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-300/30 to-pink-400/30 border border-orange-200/50 flex items-center justify-center text-2xl animate-wave">${z.emoji}</div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-orange-300">Island ${zIdx + 1}</div>
+                <div class="font-fun font-bold text-white leading-tight">${z.name}</div>
+                <div class="text-[11px] text-pink-100/90">${z.subtitle}</div>
+              </div>
+            </div>
+            <div class="px-2.5 py-1 rounded-full bg-orange-400/20 border border-orange-300/50 text-xs font-bold text-orange-200">
+              ⭐ ${zoneStars}/15
+            </div>
+          </div>
+          <div class="flex items-center gap-1 pt-1">${stageBtns}</div>
+          <div class="text-center text-[10px] text-pink-200/70 tracking-widest -mb-1">≈ ≈ ≈ 🌊 ≈ ≈ ≈</div>
+        `;
+        row.appendChild(card);
+        grid.appendChild(row);
+      });
+
+      grid.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const zid = btn.dataset.zone;
+          const sidx = Number(btn.dataset.stage);
+          if (sidx === 4) startBoss(zid);
+          else startStage(zid, sidx);
+        });
+      });
+    }
+
+    // ==================== QUIZ FLOW (AUTO-NEXT) ====================
+    function startStage(zoneId, stageIdx, isRescue = false) {
+      const z = ZONES.find(x => x.id === zoneId) || ZONES[0];
+      quizCtx = { zoneId, stageIdx, isRescue, index: 0, score: 0, total: 5, currentQ: null, locked: false, combo: 0, usedKeys: new Set() };
+      document.getElementById('quiz-zone-title').textContent = isRescue ? `🚑 Rescue: ${z.name}` : `${z.name} • Stage ${stageIdx + 1}`;
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('quiz-combo-badge').classList.add('hidden-view');
+      document.getElementById('scratchpad-panel').classList.add('hidden-view');
+      showView('quiz');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizCtx.locked = false;
+      const q = generateUniqueQuestion(quizCtx.zoneId, quizCtx.usedKeys);
+      quizCtx.currentQ = q;
+      document.getElementById('quiz-progress-text').textContent = `Question ${quizCtx.index + 1} / ${quizCtx.total}`;
+      document.getElementById('quiz-type-badge').textContent = q.type;
+      document.getElementById('quiz-visual').innerHTML = q.visual || '';
+      document.getElementById('quiz-question-text').textContent = q.text;
+      document.getElementById('quiz-feedback').textContent = '';
+
+      // Auto-clear scratchpad on every new question
+      if (typeof resetScratchpad === 'function') {
+        resetScratchpad();
+      }
+
+      const opts = document.getElementById('quiz-options');
+      opts.innerHTML = '';
+      q.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'py-3.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-fun text-lg font-bold transition active:scale-95';
+        b.textContent = opt;
+        b.onclick = () => handleQuizAnswer(opt, b);
+        opts.appendChild(b);
+      });
+    }
+
+    function handleQuizAnswer(val, btn) {
+      if (quizCtx.locked) return;
+      quizCtx.locked = true;
+      const correct = String(val) === String(quizCtx.currentQ.answer);
+      const fb = document.getElementById('quiz-feedback');
+      state.stats[quizCtx.zoneId].total += 1;
+
+      if (correct) {
+        quizCtx.score += 1;
+        quizCtx.combo = (quizCtx.combo || 0) + 1;
+        state.stats[quizCtx.zoneId].correct += 1;
+        state.daily.progress += 1;
+        addEggProgress(1);
+        playSFX('correct', quizCtx.combo);
+        btn.className = 'py-3.5 px-3 rounded-2xl bg-emerald-500 border border-emerald-300 text-slate-950 font-fun text-lg font-bold';
+        fb.className = 'min-h-[28px] mt-4 text-center text-sm font-bold text-emerald-300';
+        const comboEl = document.getElementById('quiz-combo-badge');
+        if (quizCtx.combo >= 2) {
+          comboEl.textContent = `🔥 ${quizCtx.combo}x Combo!`;
+          comboEl.classList.remove('hidden-view');
+          fb.textContent = `AWESOME! ${quizCtx.combo}x COMBO! ✅`;
+        } else {
+          comboEl.classList.add('hidden-view');
+          fb.textContent = 'Awesome! Correct! ✅';
+        }
+      } else {
+        quizCtx.combo = 0;
+        document.getElementById('quiz-combo-badge').classList.add('hidden-view');
+        playSFX('wrong');
+        btn.className = 'py-3.5 px-3 rounded-2xl bg-rose-500 border border-rose-300 text-white font-fun text-lg font-bold animate-shake';
+        fb.className = 'min-h-[28px] mt-4 text-center text-sm font-bold text-rose-300';
+        fb.textContent = `Oops! Answer: ${quizCtx.currentQ.answer}`;
+      }
+      document.getElementById('quiz-score').textContent = String(quizCtx.score);
+      saveDB();
+
+      setTimeout(() => {
+        quizCtx.index += 1;
+        if (quizCtx.index >= quizCtx.total) finishStage();
+        else renderQuizQuestion();
+      }, 1050);
+    }
+
+    function finishStage() {
+      const score = quizCtx.score;
+      const passed = score >= 3;
+      const stars = score === 5 ? 3 : (score === 4 ? 2 : (score === 3 ? 1 : 0));
+      const coinsEarned = score * 5 + (passed ? 10 : 0);
+      state.coins += coinsEarned;
+      if (passed && !quizCtx.isRescue) {
+        state.stages[quizCtx.zoneId][quizCtx.stageIdx] = Math.max(state.stages[quizCtx.zoneId][quizCtx.stageIdx], stars);
+      }
+      const today = getTodayKey();
+      if (state.lastPlayDate !== today) {
+        state.streak = (state.streak || 0) + 1;
+        state.lastPlayDate = today;
+      }
+      saveDB();
+      updateHud();
+
+      if (passed) {
+        playSFX('win');
+        launchConfetti(30);
+      }
+
+      document.getElementById('result-emoji').textContent = passed ? '🎉' : '💪';
+      document.getElementById('result-title').textContent = passed ? 'Stage Cleared!' : 'Almost There!';
+      document.getElementById('result-subtitle').textContent = passed ? 'Next stage unlocked!' : 'Score at least 3/5 to unlock the next stage.';
+      document.getElementById('result-stars').textContent = stars ? '⭐'.repeat(stars) : '☆☆☆';
+      document.getElementById('result-score').textContent = `${score} / 5`;
+      document.getElementById('result-coins').textContent = `+${coinsEarned} 🪙`;
+
+      const retryBtn = document.getElementById('result-btn-retry');
+      if (passed && !quizCtx.isRescue) {
+        if (quizCtx.stageIdx < 3) {
+          retryBtn.textContent = `Next Stage (${quizCtx.stageIdx + 2}) →`;
+          retryBtn.onclick = () => startStage(quizCtx.zoneId, quizCtx.stageIdx + 1, false);
+        } else {
+          retryBtn.textContent = 'Challenge Boss! 👹';
+          retryBtn.onclick = () => startBoss(quizCtx.zoneId);
+        }
+      } else {
+        retryBtn.textContent = quizCtx.isRescue ? 'New Rescue Mission' : 'Try Again';
+        retryBtn.onclick = () => startStage(quizCtx.zoneId, quizCtx.stageIdx, quizCtx.isRescue);
+      }
+
+      showView('result');
+    }
+
+    // ==================== BOSS BATTLE ====================
+    function startBoss(zoneId) {
+      const z = ZONES.find(x => x.id === zoneId) || ZONES[0];
+      const hammer = HAMMERS.find(h => h.id === state.equippedHammer) || HAMMERS[0];
+      bossCtx = { zoneId, z, hammer, hp: 100, maxHp: 100, timeLeft: 50, currentQ: null, usedKeys: new Set() };
+      document.getElementById('boss-zone-label').textContent = `BOSS • ${z.name}`;
+      document.getElementById('boss-emoji').textContent = z.bossEmoji;
+      document.getElementById('boss-name').textContent = z.boss;
+      document.getElementById('boss-hammer-name').textContent = `${hammer.emoji} ${hammer.name}`;
+      updateBossUI();
+      showView('boss');
+      nextBossQuestion();
+      clearInterval(bossInterval);
+      bossInterval = setInterval(() => {
+        bossCtx.timeLeft -= 1;
+        document.getElementById('boss-timer').textContent = String(bossCtx.timeLeft);
+        if (bossCtx.timeLeft <= 0) {
+          clearInterval(bossInterval);
+          showToast('Time up! Try again!');
+          showView('map');
+        }
+      }, 1000);
+    }
+
+    function updateBossUI() {
+      const pct = Math.max(0, (bossCtx.hp / bossCtx.maxHp) * 100);
+      document.getElementById('boss-hp-bar').style.width = `${pct}%`;
+      document.getElementById('boss-hp-text').textContent = String(Math.max(0, bossCtx.hp));
+      document.getElementById('boss-hp-max').textContent = String(bossCtx.maxHp);
+      document.getElementById('boss-timer').textContent = String(bossCtx.timeLeft);
+    }
+
+    function nextBossQuestion() {
+      const q = generateUniqueQuestion(bossCtx.zoneId, bossCtx.usedKeys);
+      bossCtx.currentQ = q;
+      document.getElementById('boss-visual').innerHTML = q.visual || '';
+      document.getElementById('boss-question-text').textContent = q.text;
+      document.getElementById('boss-feedback').textContent = '';
+      const opts = document.getElementById('boss-options');
+      opts.innerHTML = '';
+      q.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-fun font-bold transition';
+        b.textContent = opt;
+        b.onclick = () => {
+          const correct = String(opt) === String(q.answer);
+          if (state.stats[bossCtx.zoneId]) {
+            state.stats[bossCtx.zoneId].total += 1;
+            if (correct) state.stats[bossCtx.zoneId].correct += 1;
+          }
+          if (correct) {
+            bossCtx.hp -= bossCtx.hammer.dmg;
+            addEggProgress(1);
+            playSFX('bonk');
+            const bEmoji = document.getElementById('boss-emoji');
+            bEmoji.classList.remove('animate-shake');
+            void bEmoji.offsetWidth;
+            bEmoji.classList.add('animate-shake');
+            const dmgEl = document.createElement('div');
+            dmgEl.className = 'absolute top-2 left-1/2 text-2xl font-fun font-bold text-amber-300 drop-shadow animate-dmg';
+            dmgEl.textContent = `-${bossCtx.hammer.dmg}!`;
+            document.getElementById('boss-dmg-layer').appendChild(dmgEl);
+            setTimeout(() => dmgEl.remove(), 800);
+            document.getElementById('boss-feedback').textContent = `BONK! -${bossCtx.hammer.dmg} HP 🔨`;
+            document.getElementById('boss-feedback').className = 'min-h-[26px] mt-3 text-sm font-bold text-amber-300';
+            if (bossCtx.hp <= 0) {
+              clearInterval(bossInterval);
+              state.stages[bossCtx.zoneId][4] = 3;
+              state.coins += 50;
+              saveDB();
+              updateHud();
+              playSFX('win');
+              launchConfetti(42);
+              showToast(`${bossCtx.z.boss} defeated! +50 🪙`);
+              showView('map');
+              return;
+            }
+          } else {
+            playSFX('wrong');
+            document.getElementById('boss-feedback').textContent = `Missed! Answer: ${q.answer}`;
+            document.getElementById('boss-feedback').className = 'min-h-[26px] mt-3 text-sm font-bold text-rose-300';
+          }
+          saveDB();
+          updateBossUI();
+          setTimeout(nextBossQuestion, 650);
+        };
+        opts.appendChild(b);
+      });
+    }
+
+    // ==================== SCRATCHPAD ====================
+    const canvas = document.getElementById('scratch-canvas');
+    const cctx = canvas.getContext('2d');
+    let drawing = false;
+    function resetScratchpad() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        if (canvas.width !== rect.width) canvas.width = rect.width;
+        if (canvas.height !== rect.height) canvas.height = rect.height;
+      }
+      cctx.fillStyle = '#ffffff';
+      cctx.fillRect(0, 0, canvas.width || 300, canvas.height || 150);
+    }
+    function resizeScratch() {
+      resetScratchpad();
+    }
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+    }
+    canvas.addEventListener('pointerdown', e => {
+      drawing = true;
+      const p = getPos(e);
+      cctx.beginPath();
+      cctx.moveTo(p.x, p.y);
+      cctx.strokeStyle = '#0f172a';
+      cctx.lineWidth = 3;
+      cctx.lineCap = 'round';
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const p = getPos(e);
+      cctx.lineTo(p.x, p.y);
+      cctx.stroke();
+    });
+    window.addEventListener('pointerup', () => drawing = false);
+
+    // ==================== SHOP & PARENT SNAPSHOT ====================
+    function renderShop() {
+      document.getElementById('shop-coins').textContent = state.coins;
+      const box = document.getElementById('shop-hammers');
+      box.innerHTML = '';
+      HAMMERS.forEach(h => {
+        const owned = state.ownedHammers.includes(h.id);
+        const equipped = state.equippedHammer === h.id;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-800 rounded-2xl p-3 border border-slate-700';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">${h.emoji}</span>
+            <div>
+              <div class="font-bold text-white text-sm">${h.name}</div>
+              <div class="text-xs text-slate-400">Damage: ${h.dmg}</div>
+            </div>
+          </div>
+          <button class="px-3 py-1.5 rounded-xl text-xs font-bold ${
+            equipped ? 'bg-emerald-500/20 text-emerald-300' : (owned ? 'bg-sky-500 text-slate-950' : 'bg-amber-400 text-slate-950')
+          }">${equipped ? 'Equipped' : (owned ? 'Equip' : `${h.cost} 🪙`)}</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          if (owned) {
+            state.equippedHammer = h.id;
+          } else if (state.coins >= h.cost) {
+            state.coins -= h.cost;
+            state.ownedHammers.push(h.id);
+            state.equippedHammer = h.id;
+          } else {
+            showToast('Not enough coins yet!');
+            return;
+          }
+          saveDB();
+          updateHud();
+          renderShop();
+        };
+        box.appendChild(row);
+      });
+    }
+
+    function getWeakestZoneId() {
+      let weakId = ZONES[0].id, lowest = 2;
+      ZONES.forEach(z => {
+        const st = state.stats[z.id];
+        if (st && st.total > 0) {
+          const r = st.correct / st.total;
+          if (r < lowest) { lowest = r; weakId = z.id; }
+        }
+      });
+      return weakId;
+    }
+
+    function renderParentSnapshot() {
+      document.getElementById('parent-player-name').textContent = state.name;
+      let total = 0, correct = 0;
+      let best = { name: '—', acc: -1 }, worst = { name: '—', acc: 2 };
+      const bars = document.getElementById('parent-zone-bars');
+      bars.innerHTML = '';
+
+      ZONES.forEach(z => {
+        const st = state.stats[z.id] || { correct: 0, total: 0 };
+        total += st.total;
+        correct += st.correct;
+        const acc = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+        if (st.total > 0) {
+          if (acc > best.acc) best = { name: `${z.name} (${acc}%)`, acc };
+          if (acc < worst.acc) worst = { name: `${z.name} (${acc}%)`, acc };
+        }
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between mb-0.5"><span class="text-slate-200">${z.emoji} ${z.name}</span><span class="text-slate-400">${st.total ? acc + '%' : 'No data'}</span></div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${st.total ? acc : 0}%"></div></div>
+        `;
+        bars.appendChild(row);
+      });
+
+      document.getElementById('parent-total').textContent = String(total);
+      document.getElementById('parent-acc').textContent = total ? `${Math.round((correct / total) * 100)}%` : '0%';
+      document.getElementById('parent-time').textContent = `${Math.floor((state.playSeconds || 0) / 60)}m`;
+      document.getElementById('parent-away').textContent = `${state.awayCount || 0}x`;
+      document.getElementById('parent-strong').textContent = best.name;
+      document.getElementById('parent-weak').textContent = worst.name;
+      document.getElementById('reward-goal-input').value = state.rewardGoalStars || '';
+      document.getElementById('reward-text-input').value = state.rewardText || '';
+    }
+
+    function printReport() {
+      const w = window.open('', '_blank', 'width=720,height=800');
+      if (!w) { showToast('Popup blocked. Please allow popups to print.'); return; }
+      let rows = '';
+      ZONES.forEach(z => {
+        const st = state.stats[z.id] || { correct: 0, total: 0 };
+        const acc = st.total ? Math.round((st.correct / st.total) * 100) + '%' : '—';
+        rows += `<tr><td style="padding:6px;border:1px solid #cbd5e1">${z.name}</td><td style="padding:6px;border:1px solid #cbd5e1">${st.correct}/${st.total}</td><td style="padding:6px;border:1px solid #cbd5e1">${acc}</td></tr>`;
+      });
+      w.document.write(`<html><head><title>Dino Math Quest Report - ${state.name}</title></head><body style="font-family:Inter,sans-serif;padding:24px;">
+        <h2>Dino Math Quest — Progress Report</h2>
+        <p><strong>Player:</strong> ${state.name} &nbsp;|&nbsp; <strong>Date:</strong> ${new Date().toLocaleDateString()} &nbsp;|&nbsp; <strong>Stars:</strong> ${getTotalStars()}</p>
+        <p><strong>Active Play Time:</strong> ${Math.floor((state.playSeconds || 0) / 60)}m &nbsp;|&nbsp; <strong>Tab Switches:</strong> ${state.awayCount || 0}</p>
+        <table style="border-collapse:collapse;width:100%;margin-top:12px;">
+          <thead><tr><th style="text-align:left;padding:6px;border:1px solid #cbd5e1">Zone</th><th style="text-align:left;padding:6px;border:1px solid #cbd5e1">Correct / Total</th><th style="text-align:left;padding:6px;border:1px solid #cbd5e1">Accuracy</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 250);
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.getElementById('cover-add-btn').onclick = () => {
+      const inp = document.getElementById('cover-player-name');
+      const name = inp.value.trim();
+      if (!name) { showToast('Please type a name first.'); return; }
+      const id = 'p_' + Date.now();
+      db.profiles[id] = createDefaultState(name);
+      db.activeId = id;
+      state = db.profiles[id];
+      inp.value = '';
+      saveDB();
+      renderCoverProfiles();
+      updateHud();
+      showToast(`Welcome, ${name}!`);
+    };
+
+    document.getElementById('cover-start-btn').onclick = () => showView('map');
+    document.getElementById('cover-parent-btn').onclick = () => { renderParentSnapshot(); document.getElementById('modal-parent').classList.remove('hidden-view'); };
+    document.getElementById('cover-music-btn').onclick = toggleBGM;
+
+    document.getElementById('btn-home').onclick = () => { clearInterval(bossInterval); showView('cover'); };
+    document.getElementById('btn-music').onclick = toggleBGM;
+    document.getElementById('btn-shop').onclick = () => { renderShop(); document.getElementById('modal-shop').classList.remove('hidden-view'); };
+    document.getElementById('close-shop').onclick = () => document.getElementById('modal-shop').classList.add('hidden-view');
+    document.getElementById('btn-parent').onclick = () => { renderParentSnapshot(); document.getElementById('modal-parent').classList.remove('hidden-view'); };
+    document.getElementById('close-parent').onclick = () => document.getElementById('modal-parent').classList.add('hidden-view');
+
+    document.getElementById('btn-unlock-all').onclick = () => {
+      testUnlockAll = !testUnlockAll;
+      document.getElementById('btn-unlock-all').textContent = testUnlockAll ? '🔓 Test Mode: ON' : '🔓 Test Mode: OFF';
+      renderMap();
+    };
+
+    document.getElementById('daily-claim-btn').onclick = () => {
+      if (!state.daily.claimed && state.daily.progress >= state.daily.goal) {
+        state.daily.claimed = true;
+        state.coins += 50;
+        saveDB();
+        renderMap();
+        showToast('+50 Amber Coins claimed! 🪙');
+      }
+    };
+
+    document.getElementById('btn-quiz-back').onclick = () => showView('map');
+    document.getElementById('btn-boss-back').onclick = () => { clearInterval(bossInterval); showView('map'); };
+    document.getElementById('btn-read-aloud').onclick = () => { if (quizCtx && quizCtx.currentQ) speakText(quizCtx.currentQ.text); };
+    document.getElementById('btn-toggle-scratch').onclick = () => {
+      const p = document.getElementById('scratchpad-panel');
+      p.classList.toggle('hidden-view');
+      if (!p.classList.contains('hidden-view')) resetScratchpad();
+    };
+    document.getElementById('btn-clear-scratch').onclick = () => resetScratchpad();
+
+    document.getElementById('result-btn-map').onclick = () => showView('map');
+
+    document.getElementById('btn-rescue-mission').onclick = () => {
+      document.getElementById('modal-parent').classList.add('hidden-view');
+      startStage(getWeakestZoneId(), 0, true);
+    };
+
+    document.getElementById('reward-save-btn').onclick = () => {
+      state.rewardGoalStars = Number(document.getElementById('reward-goal-input').value) || 0;
+      state.rewardText = document.getElementById('reward-text-input').value.trim();
+      saveDB();
+      if (!document.getElementById('view-map').classList.contains('hidden-view')) renderMap();
+      showToast('Reward contract saved! 🏆');
+    };
+
+    document.getElementById('btn-print-report').onclick = printReport;
+    document.getElementById('btn-reset-profile').onclick = () => {
+      db.profiles[db.activeId] = createDefaultState(state.name);
+      state = db.profiles[db.activeId];
+      saveDB();
+      updateHud();
+      renderParentSnapshot();
+      showToast(`${state.name}'s progress has been reset.`);
+    };
+
+    // ==================== INIT ====================
+    loadDB();
+    updateHud();
+    showView('cover');
+  </script>
+</body>
+</html>

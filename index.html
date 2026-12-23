@@ -2,8 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dino Math Quest: Jurassic Island</title>
+  <!-- Install as App (PWA / Add to Home Screen) Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dino Math" />
+  <meta name="theme-color" content="#4c1d95" />
+  <link rel="icon" type="image/svg+xml" href="Dino.svg" />
+  <link rel="apple-touch-icon" href="Dino.svg" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -126,6 +135,16 @@
         Start Adventure 🚀
       </button>
 
+      <!-- License Status Pill + Install App -->
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <button id="cover-license-btn" class="px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+          🔑 Enter Pro PIN
+        </button>
+        <button id="cover-install-btn" class="px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition">
+          📲 Install App
+        </button>
+      </div>
+
       <div class="mt-4 flex items-center justify-center gap-4 text-xs text-slate-400">
         <button id="cover-parent-btn" class="hover:text-amber-300 underline underline-offset-4 transition">
           Parent Snapshot
@@ -219,9 +238,12 @@
         <span id="reward-banner-progress" class="text-xs font-bold text-amber-200 whitespace-nowrap"></span>
       </div>
 
-      <!-- Test / Unlock All -->
-      <div class="flex items-center justify-between">
+      <!-- Journey Title + Pro Badge -->
+      <div class="flex items-center justify-between gap-2">
         <h2 class="font-fun text-xl font-bold text-orange-200 drop-shadow">Jurassic Island Journey 🏝️</h2>
+        <button id="map-pro-btn" class="px-3 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
+          🔒 Unlock Full Version
+        </button>
       </div>
 
       <div id="zones-grid" class="relative py-4 px-2 space-y-6"></div>
@@ -427,6 +449,49 @@
     </div>
   </div>
 
+  <!-- ==================== 6. LIFETIME LICENSE PIN MODAL ==================== -->
+  <div id="modal-license" class="hidden-view fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-6 text-center shadow-2xl animate-pop">
+      <div class="text-5xl mb-2">🔑</div>
+      <h3 class="font-fun text-2xl font-bold text-amber-300 mb-1">Unlock Full Version</h3>
+      <p class="text-xs text-slate-300 mb-4">
+        Islands 1 & 2 are <strong>Free Trial</strong>.<br/>
+        Enter your Lifetime License PIN to unlock all 10 Jurassic Islands & Boss Battles forever on this device!
+      </p>
+      <input
+        id="license-pin-input"
+        type="text"
+        placeholder="Enter PIN (e.g. DINO2026)"
+        class="w-full text-center tracking-widest font-bold uppercase bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3"
+      />
+      <p id="license-error" class="text-xs text-rose-400 font-bold mb-3 hidden-view">❌ Invalid PIN. Please try again!</p>
+      <div class="flex gap-2">
+        <button id="close-license" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Close</button>
+        <button id="submit-license-btn" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">Unlock Now 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. INSTALL AS APP MODAL ==================== -->
+  <div id="modal-install" class="hidden-view fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-sky-400/50 rounded-3xl p-6 text-center shadow-2xl animate-pop">
+      <div class="text-5xl mb-2">📲</div>
+      <h3 class="font-fun text-2xl font-bold text-sky-300 mb-1">Install Dino Math</h3>
+      <p class="text-xs text-slate-300 mb-4">Add this game to your phone/tablet home screen for full-screen app play!</p>
+      <div class="text-left bg-slate-800/80 rounded-2xl p-3.5 text-xs space-y-2.5 mb-4 border border-slate-700">
+        <div>
+          <span class="font-bold text-emerald-300">🤖 Android (Chrome):</span>
+          <p class="text-slate-300 mt-0.5">Tap the <strong>⋮ (3 dots)</strong> menu at top-right → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</p>
+        </div>
+        <div class="border-t border-slate-700 pt-2">
+          <span class="font-bold text-sky-300">🍎 iPhone / iPad (Safari):</span>
+          <p class="text-slate-300 mt-0.5">Tap the <strong>Share (↑)</strong> icon at the bottom → scroll down → tap <strong>"Add to Home Screen"</strong>.</p>
+        </div>
+      </div>
+      <button id="close-install" class="w-full py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs">Got it! 👍</button>
+    </div>
+  </div>
+
   <!-- Toast Message Box -->
   <div id="toast" class="hidden-view fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-800 border border-amber-400/50 text-amber-200 text-xs font-bold shadow-xl"></div>
 
@@ -456,11 +521,14 @@
     const DINO_ITEMS = ['ferns', 'amber gems', 'dino eggs', 'berries', 'shells'];
     const HATCH_DINOS = ['🦕', '🦖', '🐊', '🐢', '🦎', '🐉'];
     const STORAGE_KEY = 'dino_math_quest_profiles_v4';
+    const LICENSE_KEY = 'dino_math_quest_pro_v1';
+    const VALID_PIN = 'DINO2026';
 
     // ==================== STATE & MULTI-PROFILE ====================
     let db = { activeId: null, profiles: {} };
     let state = null;
     let testUnlockAll = false;
+    let isProUnlocked = false;
 
     let quizCtx = null;
     let bossCtx = null;
@@ -468,6 +536,39 @@
     let bgmInterval = null;
     let bgmOn = false;
     let audioCtx = null;
+
+    function loadLicense() {
+      try {
+        isProUnlocked = localStorage.getItem(LICENSE_KEY) === 'true';
+      } catch (e) { isProUnlocked = false; }
+      updateLicenseUI();
+    }
+
+    function updateLicenseUI() {
+      const coverBtn = document.getElementById('cover-license-btn');
+      const mapBtn = document.getElementById('map-pro-btn');
+      if (isProUnlocked) {
+        coverBtn.textContent = '✅ Pro Unlocked';
+        coverBtn.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
+        mapBtn.textContent = '✅ Pro Active';
+        mapBtn.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
+      } else {
+        coverBtn.textContent = '🔑 Enter Pro PIN';
+        coverBtn.className = 'px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition';
+        mapBtn.textContent = '🔒 Unlock Full Version';
+        mapBtn.className = 'px-3 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition';
+      }
+    }
+
+    function openLicenseModal() {
+      if (isProUnlocked) {
+        showToast('✅ Full Version is already unlocked on this device!');
+        return;
+      }
+      document.getElementById('license-error').classList.add('hidden-view');
+      document.getElementById('license-pin-input').value = '';
+      document.getElementById('modal-license').classList.remove('hidden-view');
+    }
 
     function getTodayKey() {
       const d = new Date();
@@ -887,7 +988,6 @@
 
         wrap.appendChild(selectBtn);
 
-        // Butang padam (X) untuk buang profil supaya tak cluttered
         if (entries.length > 1) {
           const delBtn = document.createElement('button');
           delBtn.className = `px-2 py-1.5 text-[11px] font-bold border-l transition ${
@@ -973,7 +1073,6 @@
       grid.innerHTML = '';
       grid.className = 'relative py-4 px-1 sm:px-4 space-y-6';
 
-      // Winding S-curve SVG sea route behind islands (visible on BOTH mobile & desktop!)
       const svgNS = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('viewBox', '0 0 100 1000');
@@ -1020,11 +1119,12 @@
         const zoneStars = arr.reduce((a, b) => a + b, 0);
         const zoneCleared = arr[4] > 0;
         const alignRight = zIdx % 2 === 1;
+        // Islands 3-10 (zIdx >= 2) require Pro License
+        const requiresPro = zIdx >= 2 && !isProUnlocked && !testUnlockAll;
 
         const row = document.createElement('div');
         row.className = `relative z-10 flex items-center ${alignRight ? 'justify-end' : 'justify-start'}`;
 
-        // Cute floating map decoration visible on both mobile and desktop
         const decoEl = document.createElement('div');
         decoEl.className = `flex items-center justify-center text-4xl sm:text-7xl lg:text-8xl opacity-95 drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] animate-wave absolute ${alignRight ? 'left-1 sm:left-[10%] lg:left-[14%]' : 'right-1 sm:right-[10%] lg:right-[14%]'} pointer-events-none select-none z-0`;
         decoEl.textContent = DECO[zIdx % DECO.length];
@@ -1032,49 +1132,53 @@
 
         const card = document.createElement('div');
         card.className = `island-card relative z-10 w-[86%] sm:w-[46%] border-2 ${
-          zoneCleared ? 'border-orange-300' : 'border-pink-400/70'
+          zoneCleared ? 'border-orange-300' : (requiresPro ? 'border-amber-400/60' : 'border-pink-400/70')
         } rounded-[2rem] p-4 flex flex-col gap-3 transition hover:-translate-y-1 hover:border-orange-200`;
 
-        // Mini horizontal stepping stones for Stages 1-4 + Boss
         let stageBtns = '';
         for (let s = 0; s < 5; s++) {
-          const unlocked = testUnlockAll || s === 0 || arr[s - 1] > 0;
           const isBoss = s === 4;
+          const bossRequiresPro = isBoss && !isProUnlocked && !testUnlockAll;
+          const unlocked = !requiresPro && !bossRequiresPro && (testUnlockAll || s === 0 || arr[s - 1] > 0);
           const stars = arr[s];
           const connector = s < 4
             ? `<div class="h-1.5 flex-1 rounded-full ${stars > 0 ? 'bg-orange-400' : 'bg-purple-950/80'}"></div>`
             : '';
 
           stageBtns += `
-            <button data-zone="${z.id}" data-stage="${s}" ${unlocked ? '' : 'disabled'}
+            <button data-zone="${z.id}" data-stage="${s}" data-pro-lock="${(requiresPro || bossRequiresPro) ? '1' : '0'}" ${(!requiresPro && !bossRequiresPro && !unlocked) ? 'disabled' : ''}
               class="stage-btn shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center font-fun font-bold text-xs border-2 transition active:scale-90 ${
-                unlocked
-                  ? (isBoss
-                      ? 'bg-gradient-to-b from-orange-400 to-rose-600 hover:from-orange-300 hover:to-rose-500 border-yellow-200 text-white shadow-md'
-                      : (stars > 0
-                          ? 'bg-orange-400 hover:bg-orange-300 border-yellow-100 text-purple-950'
-                          : 'bg-pink-400 hover:bg-pink-300 border-pink-100 text-purple-950 animate-pulse'))
-                  : 'bg-purple-950/80 border-purple-700 text-purple-400 cursor-not-allowed'
+                (requiresPro || bossRequiresPro)
+                  ? 'bg-slate-900/90 hover:bg-amber-500/20 border-amber-400/70 text-amber-300'
+                  : (unlocked
+                      ? (isBoss
+                          ? 'bg-gradient-to-b from-orange-400 to-rose-600 hover:from-orange-300 hover:to-rose-500 border-yellow-200 text-white shadow-md'
+                          : (stars > 0
+                              ? 'bg-orange-400 hover:bg-orange-300 border-yellow-100 text-purple-950'
+                              : 'bg-pink-400 hover:bg-pink-300 border-pink-100 text-purple-950 animate-pulse'))
+                      : 'bg-purple-950/80 border-purple-700 text-purple-400 cursor-not-allowed')
               }"
-              title="${isBoss ? 'Boss Battle' : 'Stage ' + (s + 1)}">
-              <span>${isBoss ? '👹' : (unlocked ? s + 1 : '🔒')}</span>
+              title="${(requiresPro || bossRequiresPro) ? 'Pro Feature - Enter PIN to Unlock' : (isBoss ? 'Boss Battle' : 'Stage ' + (s + 1))}">
+              <span>${(requiresPro || bossRequiresPro) ? '🔒' : (isBoss ? '👹' : (unlocked ? s + 1 : '🔒'))}</span>
               <span class="text-[8px] leading-none mt-0.5">${stars ? '⭐'.repeat(stars) : ''}</span>
             </button>${connector}`;
         }
+
+        const badgeHtml = requiresPro
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/60 text-[10px] font-bold text-amber-300">🔒 PRO</span>`
+          : `<span class="px-2.5 py-1 rounded-full bg-orange-400/20 border border-orange-300/50 text-xs font-bold text-orange-200">⭐ ${zoneStars}/15</span>`;
 
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-300/30 to-pink-400/30 border border-orange-200/50 flex items-center justify-center text-2xl animate-wave">${z.emoji}</div>
               <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-orange-300">Island ${zIdx + 1}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-orange-300">Island ${zIdx + 1}${zIdx < 2 ? ' • FREE' : ''}</div>
                 <div class="font-fun font-bold text-white leading-tight">${z.name}</div>
                 <div class="text-[11px] text-pink-100/90">${z.subtitle}</div>
               </div>
             </div>
-            <div class="px-2.5 py-1 rounded-full bg-orange-400/20 border border-orange-300/50 text-xs font-bold text-orange-200">
-              ⭐ ${zoneStars}/15
-            </div>
+            <div>${badgeHtml}</div>
           </div>
           <div class="flex items-center gap-1 pt-1">${stageBtns}</div>
           <div class="text-center text-[10px] text-pink-200/70 tracking-widest -mb-1">≈ ≈ ≈ 🌊 ≈ ≈ ≈</div>
@@ -1085,6 +1189,10 @@
 
       grid.querySelectorAll('.stage-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.dataset.proLock === '1') {
+            openLicenseModal();
+            return;
+          }
           const zid = btn.dataset.zone;
           const sidx = Number(btn.dataset.stage);
           if (sidx === 4) startBoss(zid);
@@ -1115,7 +1223,6 @@
       document.getElementById('quiz-question-text').textContent = q.text;
       document.getElementById('quiz-feedback').textContent = '';
 
-      // Auto-clear scratchpad on every new question
       if (typeof resetScratchpad === 'function') {
         resetScratchpad();
       }
@@ -1208,6 +1315,9 @@
         if (quizCtx.stageIdx < 3) {
           retryBtn.textContent = `Next Stage (${quizCtx.stageIdx + 2}) →`;
           retryBtn.onclick = () => startStage(quizCtx.zoneId, quizCtx.stageIdx + 1, false);
+        } else if (!isProUnlocked && !testUnlockAll) {
+          retryBtn.textContent = '🔒 Unlock Boss (Pro)';
+          retryBtn.onclick = () => openLicenseModal();
         } else {
           retryBtn.textContent = 'Challenge Boss! 👹';
           retryBtn.onclick = () => startBoss(quizCtx.zoneId);
@@ -1322,9 +1432,6 @@
       }
       cctx.fillStyle = '#ffffff';
       cctx.fillRect(0, 0, canvas.width || 300, canvas.height || 150);
-    }
-    function resizeScratch() {
-      resetScratchpad();
     }
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
@@ -1477,6 +1584,28 @@
     document.getElementById('cover-start-btn').onclick = () => showView('map');
     document.getElementById('cover-parent-btn').onclick = () => { renderParentSnapshot(); document.getElementById('modal-parent').classList.remove('hidden-view'); };
     document.getElementById('cover-music-btn').onclick = toggleBGM;
+    document.getElementById('cover-license-btn').onclick = openLicenseModal;
+    document.getElementById('map-pro-btn').onclick = openLicenseModal;
+    document.getElementById('cover-install-btn').onclick = () => document.getElementById('modal-install').classList.remove('hidden-view');
+    document.getElementById('close-install').onclick = () => document.getElementById('modal-install').classList.add('hidden-view');
+    document.getElementById('close-license').onclick = () => document.getElementById('modal-license').classList.add('hidden-view');
+
+    document.getElementById('submit-license-btn').onclick = () => {
+      const val = document.getElementById('license-pin-input').value.trim().toUpperCase();
+      if (val === VALID_PIN) {
+        isProUnlocked = true;
+        try { localStorage.setItem(LICENSE_KEY, 'true'); } catch (e) {}
+        document.getElementById('modal-license').classList.add('hidden-view');
+        updateLicenseUI();
+        renderMap();
+        launchConfetti(40);
+        playSFX('win');
+        showToast('🎉 Pro Version Unlocked Forever!');
+      } else {
+        document.getElementById('license-error').classList.remove('hidden-view');
+        playSFX('wrong');
+      }
+    };
 
     document.getElementById('btn-home').onclick = () => { clearInterval(bossInterval); showView('cover'); };
     document.getElementById('btn-music').onclick = toggleBGM;
@@ -1537,6 +1666,7 @@
     };
 
     // ==================== INIT ====================
+    loadLicense();
     loadDB();
     updateHud();
     showView('cover');

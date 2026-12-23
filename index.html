@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Dino Math" />
   <meta name="theme-color" content="#4c1d95" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="Dino.svg" />
   <link rel="apple-touch-icon" href="Dino.svg" />
 
@@ -439,7 +440,7 @@
         <button id="btn-print-report" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">
           🖨️ Print / Save PDF
         </button>
-        <button id="btn-unlock-all" class="px-4 py-2 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-pink-400/40 text-pink-100 font-bold text-xs transition">
+        <button id="btn-unlock-all" class="hidden-view px-4 py-2 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-pink-400/40 text-pink-100 font-bold text-xs transition">
           🔓 Test Mode: OFF
         </button>
         <button id="btn-reset-profile" class="px-4 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-bold text-xs">
@@ -529,6 +530,7 @@
     let state = null;
     let testUnlockAll = false;
     let isProUnlocked = false;
+    let deferredPrompt = null;
 
     let quizCtx = null;
     let bossCtx = null;
@@ -536,6 +538,18 @@
     let bgmInterval = null;
     let bgmOn = false;
     let audioCtx = null;
+
+    // Register Service Worker for Android Chrome "Install App"
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
 
     function loadLicense() {
       try {
@@ -547,16 +561,20 @@
     function updateLicenseUI() {
       const coverBtn = document.getElementById('cover-license-btn');
       const mapBtn = document.getElementById('map-pro-btn');
+      const testBtn = document.getElementById('btn-unlock-all');
       if (isProUnlocked) {
         coverBtn.textContent = '✅ Pro Unlocked';
         coverBtn.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
         mapBtn.textContent = '✅ Pro Active';
         mapBtn.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold';
+        testBtn.classList.remove('hidden-view');
       } else {
         coverBtn.textContent = '🔑 Enter Pro PIN';
         coverBtn.className = 'px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition';
         mapBtn.textContent = '🔒 Unlock Full Version';
         mapBtn.className = 'px-3 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition';
+        testBtn.classList.add('hidden-view');
+        testUnlockAll = false;
       }
     }
 
@@ -1120,7 +1138,7 @@
         const zoneCleared = arr[4] > 0;
         const alignRight = zIdx % 2 === 1;
         // Islands 3-10 (zIdx >= 2) require Pro License
-        const requiresPro = zIdx >= 2 && !isProUnlocked && !testUnlockAll;
+        const requiresPro = zIdx >= 2 && !isProUnlocked;
 
         const row = document.createElement('div');
         row.className = `relative z-10 flex items-center ${alignRight ? 'justify-end' : 'justify-start'}`;
@@ -1138,7 +1156,7 @@
         let stageBtns = '';
         for (let s = 0; s < 5; s++) {
           const isBoss = s === 4;
-          const bossRequiresPro = isBoss && !isProUnlocked && !testUnlockAll;
+          const bossRequiresPro = isBoss && !isProUnlocked;
           const unlocked = !requiresPro && !bossRequiresPro && (testUnlockAll || s === 0 || arr[s - 1] > 0);
           const stars = arr[s];
           const connector = s < 4
@@ -1315,7 +1333,7 @@
         if (quizCtx.stageIdx < 3) {
           retryBtn.textContent = `Next Stage (${quizCtx.stageIdx + 2}) →`;
           retryBtn.onclick = () => startStage(quizCtx.zoneId, quizCtx.stageIdx + 1, false);
-        } else if (!isProUnlocked && !testUnlockAll) {
+        } else if (!isProUnlocked) {
           retryBtn.textContent = '🔒 Unlock Boss (Pro)';
           retryBtn.onclick = () => openLicenseModal();
         } else {
@@ -1586,7 +1604,18 @@
     document.getElementById('cover-music-btn').onclick = toggleBGM;
     document.getElementById('cover-license-btn').onclick = openLicenseModal;
     document.getElementById('map-pro-btn').onclick = openLicenseModal;
-    document.getElementById('cover-install-btn').onclick = () => document.getElementById('modal-install').classList.remove('hidden-view');
+
+    document.getElementById('cover-install-btn').onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') showToast('🎉 Installing Dino Math Quest!');
+        deferredPrompt = null;
+      } else {
+        document.getElementById('modal-install').classList.remove('hidden-view');
+      }
+    };
+
     document.getElementById('close-install').onclick = () => document.getElementById('modal-install').classList.add('hidden-view');
     document.getElementById('close-license').onclick = () => document.getElementById('modal-license').classList.add('hidden-view');
 
@@ -1597,10 +1626,11 @@
         try { localStorage.setItem(LICENSE_KEY, 'true'); } catch (e) {}
         document.getElementById('modal-license').classList.add('hidden-view');
         updateLicenseUI();
-        renderMap();
         launchConfetti(40);
         playSFX('win');
         showToast('🎉 Pro Version Unlocked Forever!');
+        // Auto-navigate to Map so user immediately sees all unlocked islands & next island
+        showView('map');
       } else {
         document.getElementById('license-error').classList.remove('hidden-view');
         playSFX('wrong');
@@ -1615,6 +1645,10 @@
     document.getElementById('close-parent').onclick = () => document.getElementById('modal-parent').classList.add('hidden-view');
 
     document.getElementById('btn-unlock-all').onclick = () => {
+      if (!isProUnlocked) {
+        openLicenseModal();
+        return;
+      }
       testUnlockAll = !testUnlockAll;
       document.getElementById('btn-unlock-all').textContent = testUnlockAll ? '🔓 Test Mode: ON' : '🔓 Test Mode: OFF';
       renderMap();

@@ -863,16 +863,20 @@
     function renderCoverProfiles() {
       const list = document.getElementById('cover-profile-list');
       list.innerHTML = '';
-      Object.entries(db.profiles).forEach(([id, prof]) => {
+      const entries = Object.entries(db.profiles);
+      entries.forEach(([id, prof]) => {
         const active = id === db.activeId;
-        const btn = document.createElement('button');
-        btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+        const wrap = document.createElement('div');
+        wrap.className = `inline-flex items-center rounded-xl border overflow-hidden transition ${
           active
             ? 'bg-emerald-400 text-slate-950 border-emerald-300'
             : 'bg-slate-900 text-slate-200 border-slate-600 hover:border-amber-400'
         }`;
-        btn.textContent = `${active ? '✓ ' : ''}${prof.name}`;
-        btn.onclick = () => {
+
+        const selectBtn = document.createElement('button');
+        selectBtn.className = 'px-3 py-1.5 text-xs font-bold';
+        selectBtn.textContent = `${active ? '✓ ' : ''}${prof.name}`;
+        selectBtn.onclick = () => {
           db.activeId = id;
           state = db.profiles[id];
           ensureDaily();
@@ -880,7 +884,37 @@
           renderCoverProfiles();
           updateHud();
         };
-        list.appendChild(btn);
+
+        wrap.appendChild(selectBtn);
+
+        // Butang padam (X) untuk buang profil supaya tak cluttered
+        if (entries.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.className = `px-2 py-1.5 text-[11px] font-bold border-l transition ${
+            active
+              ? 'border-emerald-500/40 hover:bg-rose-500 hover:text-white'
+              : 'border-slate-700 text-slate-400 hover:bg-rose-500 hover:text-white'
+          }`;
+          delBtn.title = `Delete ${prof.name}`;
+          delBtn.textContent = '✕';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            const deletedName = prof.name;
+            delete db.profiles[id];
+            if (db.activeId === id) {
+              db.activeId = Object.keys(db.profiles)[0];
+              state = db.profiles[db.activeId];
+              ensureDaily();
+            }
+            saveDB();
+            renderCoverProfiles();
+            updateHud();
+            showToast(`Deleted profile: ${deletedName}`);
+          };
+          wrap.appendChild(delBtn);
+        }
+
+        list.appendChild(wrap);
       });
       document.getElementById('cover-active-hint').textContent = `Selected: ${state.name} • Progress is saved automatically.`;
     }
